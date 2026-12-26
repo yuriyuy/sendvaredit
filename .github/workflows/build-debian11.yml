@@ -20,12 +20,18 @@ jobs:
 
           export DEBIAN_FRONTEND=noninteractive
 
-          apt-get -o APT::Update::Error-Mode=any update || {
-            rm -f /etc/apt/sources.list.d/*.list
-            rm -f /etc/apt/sources.list.d/*.sources
-            echo "deb http://archive.debian.org/debian bullseye main" > /etc/apt/sources.list
-            apt-get -o Acquire::Check-Valid-Until=false update
-          }
+                    rm -f /etc/apt/sources.list.d/*.list
+          rm -f /etc/apt/sources.list.d/*.sources
+
+          printf '%s\n' \
+            'deb http://archive.debian.org/debian bullseye main' \
+            'deb http://archive.debian.org/debian-security bullseye-security main' \
+            > /etc/apt/sources.list
+
+          rm -rf /var/lib/apt/lists/*
+
+          apt-get -o Acquire::Check-Valid-Until=false \
+            -o APT::Update::Error-Mode=any update
 
           apt-get install -y \
             build-essential \
